@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-import app.database.database as database
+import app.database as base
 from app.routers import auth
 
 app = FastAPI()
