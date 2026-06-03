@@ -1,16 +1,23 @@
 from fastapi import FastAPI
-import app.database as base
-from app.routers import auth
 
-app = FastAPI()
+from app.api import (
+    category_router,
+    menu_item_router,
+)
 
-app.include_router(auth.router)
+app = FastAPI(
+    title="Restaurant API",
+    version="1.0.0",
+    description="Restaurant Management System API",
+)
+
 
 @app.get("/")
-def read_root():
-    return {"Hello": "World"}
+def root():
+    return {
+        "message": "Restaurant API Running"
+    }
 
 
-@app.get("/items/{item_id}")
-def read_item(item_id: int, q: str | None = None):
-    return {"item_id": item_id, "q": q}
+app.include_router(category_router)
+app.include_router(menu_item_router)

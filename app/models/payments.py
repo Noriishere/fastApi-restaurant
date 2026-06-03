@@ -12,6 +12,7 @@ from sqlalchemy import (
     Enum
 )
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import relationship
 from app.database import Base
 from enum import Enum as PyEnum
 
@@ -29,7 +30,6 @@ class MethodEnum(str, PyEnum):
 
 class Payment(Base):
     __tablename__ = "payments"
-
     id = Column(
         UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
     )
@@ -39,3 +39,7 @@ class Payment(Base):
     status = Column(Enum(StatusEnum, name="statusPayments", create_type=False), nullable=False, default=StatusEnum.PENDING)
     paid_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    order = relationship(
+        "Order",
+        back_populates="payment"
+    )
