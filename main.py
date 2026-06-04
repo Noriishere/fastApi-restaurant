@@ -3,6 +3,8 @@ from fastapi import FastAPI
 from app.api import (
     category_router,
     menu_item_router,
+    table_router,
+    order_router,
 )
 
 app = FastAPI(
@@ -21,3 +23,5 @@ def root():
 
 app.include_router(category_router)
 app.include_router(menu_item_router)
+app.include_router(table_router)
+app.include_router(order_router)

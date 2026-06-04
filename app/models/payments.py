@@ -21,7 +21,6 @@ class StatusEnum(str, PyEnum):
     PAID = "paid"
     FAILED = "failed"
     REFUNDED = "refunded"
-
 class MethodEnum(str, PyEnum):
     CASH = "cash"
     QRIS = "qris"
