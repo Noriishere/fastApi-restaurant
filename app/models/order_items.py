@@ -1,14 +1,15 @@
+import uuid
+
 from sqlalchemy import (
     Column,
     Integer,
     DateTime,
     func,
     Text,
-    text,
     ForeignKey,
     Numeric,
+    String,
 )
-from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 
 from app.database import Base
@@ -18,19 +19,19 @@ class OrderItem(Base):
     __tablename__ = "order_items"
 
     id = Column(
-        UUID(as_uuid=True),
+        String(36),
         primary_key=True,
-        server_default=text("gen_random_uuid()"),
+        default=lambda: str(uuid.uuid4()),
     )
 
     order_id = Column(
-        UUID(as_uuid=True),
+        String(36),
         ForeignKey("orders.id"),
         nullable=False,
     )
 
     menu_item_id = Column(
-        UUID(as_uuid=True),
+        String(36),
         ForeignKey("menu_items.id"),
         nullable=False,
     )

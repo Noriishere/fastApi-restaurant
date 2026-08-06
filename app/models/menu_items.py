@@ -1,30 +1,28 @@
+import uuid
+
 from sqlalchemy import (
     Column,
-    Integer,
     String,
     DateTime,
     func,
     Text,
-    text,
     ForeignKey,
     Boolean,
     Numeric,
 )
-from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from app.database import Base
-from enum import Enum as PyEnum
 
 
 class MenuItem(Base):
     __tablename__ = "menu_items"
 
     id = Column(
-        UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
+        String(36), primary_key=True, default=lambda: str(uuid.uuid4())
     )
-    
+
     category_id = Column(
-        UUID(as_uuid=True), ForeignKey("categories.id"), nullable=False
+        String(36), ForeignKey("categories.id"), nullable=False
     )
     name = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)

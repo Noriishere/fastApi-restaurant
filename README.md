@@ -1,206 +1,209 @@
-# Progress Project Restaurant API
+# 🍽️ Restaurant Management System API
 
-## Stack
-
-* FastAPI
-* PostgreSQL
-* SQLAlchemy
-* Alembic
-* Pydantic
-* JWT (akan dibuat nanti)
+API RESTful yang modern dan efisien untuk mengelola seluruh operasional restoran (Kategori, Menu, Meja, Pesanan, Pembayaran, dan Pengguna). Dibangun menggunakan **FastAPI**, **SQLAlchemy**, **MySQL**, dan siap dijalankan dengan **Docker**.
 
 ---
 
-## Arsitektur Folder
+## 🛠️ Tech Stack
 
-app/
-├── api/
-├── core/
-├── database/
-│   ├── **init**.py
-│   ├── base.py
-│   ├── session.py
-│   └── dependencies.py
-├── models/
-├── schemas/
-├── repositories/
-├── services/
-├── enums/
-├── utils/
-└── main.py
+* **Framework**: [FastAPI](https://fastapi.tiangolo.com/) (Python 3.12)
+* **Database**: MySQL 8.0
+* **ORM**: [SQLAlchemy 2.0](https://www.sqlalchemy.org/)
+* **Database Driver**: PyMySQL
+* **Database Migration**: [Alembic](https://alembic.sqlalchemy.org/)
+* **Data Validation**: [Pydantic v2](https://docs.pydantic.dev/)
+* **Containerization**: Docker & Docker Compose
 
 ---
 
-## Database Convention
+## 🏗️ Architecture & Folder Structure
 
-* Semua primary key menggunakan UUID
-* PostgreSQL menggunakan extension pgcrypto
-* UUID dibuat dengan:
+Proyek ini menerapkan pola arsitektur **Repository-Service Pattern** berlapis:
 
-server_default=text("gen_random_uuid()")
+```text
+Client ──► FastAPI Router (API Layer) ──► Service Layer ──► Repository Layer ──► SQLAlchemy ORM ──► MySQL
+```
 
-* Semua foreign key mengikuti UUID
-* Tidak menggunakan FK ke name atau email
-* Semua relasi mengarah ke id
-
----
-
-## Money Fields
-
-Gunakan:
-
-Numeric(12, 2)
-
-Jangan gunakan Float.
-
-Digunakan pada:
-
-* menu_items.price
-* orders.total_amount
-* payments.amount
-* order_items.unit_price
-* order_items.subtotal
-
----
-
-## Tabel yang Sudah Disepakati
-
-### users
-
-* id (UUID)
-* name
-* email
-* password_hash
-* role
-* created_at
-* updated_at
-
-Role:
-
-* customer
-* cashier
-* admin
+```text
+fastApi-restaurant/
+├── alembic/                # Migration scripts & configuration
+│   └── versions/           # Migration revision files
+├── app/
+│   ├── api/                # API Routers / Endpoints
+│   ├── config/             # Environment configuration (Pydantic Settings)
+│   ├── database/           # DB session, engine, & base class
+│   ├── models/             # SQLAlchemy ORM Models
+│   ├── repositories/       # Data Access Layer (Database Query)
+│   ├── schemas/            # Pydantic Schemas (Request/Response validation)
+│   └── services/           # Business Logic Layer
+├── docs/                   # Documentation files (PRD, API, Plan, Tasks, etc.)
+├── .env                    # Environment configuration
+├── .dockerignore           # Docker build ignore rules
+├── docker-compose.yml      # Docker Compose definition (App + MySQL)
+├── Dockerfile              # Container build instructions
+├── main.py                 # Application entry point
+└── requirements.txt        # Python dependencies
+```
 
 ---
 
-### categories
+## 🚀 Quick Start (Menjalankan Aplikasi)
 
-* id (UUID)
-* name
-* created_at
+### Opsi 1: Menjalankan dengan Docker (Rekomendasi) 🐳
 
----
+Pastikan [Docker](https://www.docker.com/) dan [Docker Compose](https://docs.docker.com/compose/) sudah terinstall di komputer Anda.
 
-### menu_items
+1. **Clone repositori**:
+   ```bash
+   git clone https://github.com/Noriishere/fastApi-restaurant.git
+   cd fastApi-restaurant
+   ```
 
-* id (UUID)
-* category_id
-* name
-* description
-* price
-* image_url
-* is_available
-* created_at
+2. **Jalankan dengan Docker Compose**:
+   ```bash
+   docker compose up --build -d
+   ```
+   *Perintah ini secara otomatis akan:*
+   - Menjalankan container MySQL (`restaurant_db`).
+   - Menunggu database *healthy*.
+   - Menjalankan migrasi database via Alembic (`alembic upgrade head`).
+   - Menjalankan server FastAPI di `http://localhost:8000`.
 
----
+3. **Cek Log Container**:
+   ```bash
+   docker compose logs -f app
+   ```
 
-### tables
-
-* id (UUID)
-* table_number
-* capacity
-* status
-* created_at
-
-Status:
-
-* available
-* occupied
-* reserved
+4. **Menghentikan Container**:
+   ```bash
+   docker compose down
+   ```
 
 ---
 
-### orders
+### Opsi 2: Menjalankan Lokal (Tanpa Docker) 💻
 
-* id (UUID)
-* table_id
-* customer_name
-* status
-* total_amount
-* created_by (users.id)
-* created_at
-* updated_at
+1. **Persyaratan**:
+   - Python 3.12+
+   - MySQL Server 8.0+
 
-Status:
+2. **Buat Virtual Environment & Install Dependencies**:
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate  # Linux/macOS
+   # venv\Scripts\activate   # Windows
+   
+   pip install -r requirements.txt
+   ```
 
-* pending
-* preparing
-* served
-* completed
-* cancelled
+3. **Konfigurasi Environment (`.env`)**:
+   Buat file `.env` di root direktori:
+   ```env
+   APP_NAME=RestaurantAPI
+   APP_ENV=development
 
----
+   DB_HOST=localhost
+   DB_PORT=3306
+   DB_USERNAME=root
+   DB_PASSWORD=your_mysql_password
+   DB_DATABASE=restaurant_db
+   ```
 
-### order_items
+4. **Jalankan Database Migration**:
+   ```bash
+   alembic upgrade head
+   ```
 
-* id (UUID)
-* order_id
-* menu_item_id
-* quantity
-* unit_price
-* subtotal
-* notes
-* created_at
-
----
-
-### payments
-
-* id (UUID)
-* order_id
-* method
-* amount
-* status
-* paid_at
-* created_at
-
-Method:
-
-* cash
-* qris
-* debit
-* credit_card
-
-Status:
-
-* pending
-* paid
-* failed
-* refunded
+5. **Jalankan Server Development**:
+   ```bash
+   uvicorn main:app --reload
+   ```
 
 ---
 
-## Backend Layer
+## 📖 Dokumentasi API Interactive
 
-API
-↓
-Service
-↓
-Repository
-↓
-PostgreSQL
+Setelah server berjalan, Anda dapat mengakses dokumentasi interaktif bawaan FastAPI di browser:
+
+- **Swagger UI**: [http://localhost:8000/docs](http://localhost:8000/docs)
+- **ReDoc**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
 
 ---
 
-## Catatan Penting
+## 📌 Endpoint API (`/api/v1`)
 
-* Pakai Alembic untuk migration
-* Jangan pakai Base.metadata.create_all()
-* Import semua model ke Alembic sebelum autogenerate
-* database/**init**.py digunakan sebagai public export agar import lebih singkat
+### 📂 Kategori (`/api/v1/categories`)
+| Method | Endpoint | Deskripsi |
+|--------|----------|-----------|
+| `GET` | `/categories/` | Mengambil daftar semua kategori |
+| `GET` | `/categories/{id}` | Mengambil detail kategori berdasarkan ID |
+| `POST` | `/categories/` | Membuat kategori baru |
+| `PUT` | `/categories/{id}` | Memperbarui data kategori |
+| `DELETE` | `/categories/{id}` | Menghapus kategori |
 
-Contoh:
+### 🍕 Menu Item (`/api/v1/menu-items`)
+| Method | Endpoint | Deskripsi |
+|--------|----------|-----------|
+| `GET` | `/menu-items/` | Mengambil daftar seluruh menu |
+| `GET` | `/menu-items/available` | Mengambil daftar menu yang tersedia (`is_available = true`) |
+| `GET` | `/menu-items/category/{category_id}` | Mengambil daftar menu berdasarkan ID kategori |
+| `GET` | `/menu-items/{id}` | Mengambil detail menu berdasarkan ID |
+| `POST` | `/menu-items/` | Membuat menu baru |
+| `PUT` | `/menu-items/{id}` | Memperbarui data menu |
+| `DELETE` | `/menu-items/{id}` | Menghapus menu |
 
-from app.database import Base
-from app.database import get_db
-from app.database import SessionLocal
+### 🪑 Meja / Table (`/api/v1/tables`)
+| Method | Endpoint | Deskripsi |
+|--------|----------|-----------|
+| `GET` | `/tables/` | Mengambil daftar seluruh meja |
+| `GET` | `/tables/available` | Mengambil daftar meja yang statusnya `available` |
+| `GET` | `/tables/{id}` | Mengambil detail meja berdasarkan ID |
+| `POST` | `/tables/` | Membuat data meja baru |
+| `PUT` | `/tables/{id}` | Memperbarui status / kapasitas meja |
+| `DELETE` | `/tables/{id}` | Menghapus data meja |
+
+### 📝 Order (`/api/v1/orders`)
+| Method | Endpoint | Deskripsi |
+|--------|----------|-----------|
+| `GET` | `/orders/` | Mengambil daftar seluruh pesanan |
+| `GET` | `/orders/{id}` | Mengambil detail pesanan berdasarkan ID |
+| `POST` | `/orders/` | Membuat pesanan baru |
+| `PUT` | `/orders/{id}` | Memperbarui data / status pesanan |
+| `DELETE` | `/orders/{id}` | Menghapus data pesanan |
+
+---
+
+## 🗄️ Skema Database
+
+Semua Primary Key menggunakan **UUID** (`CHAR(36)`).
+
+* **`users`**: Customer, Cashier, Admin.
+* **`categories`**: Kategori menu (misal: Makanan, Minuman, Dessert).
+* **`menu_items`**: Data item makanan/minuman, harga (`DECIMAL(12,2)`), status ketersediaan.
+* **`tables`**: Nomor meja, kapasitas, status (`available`, `occupied`, `reserved`).
+* **`orders`**: Header pesanan, relasi ke meja & pelanggan, status (`pending`, `preparing`, `served`, `completed`, `cancelled`).
+* **`order_items`**: Detail item yang dipesan, harga satuan, subtotal.
+* **`payments`**: Metode pembayaran (`cash`, `qris`, `debit`, `credit_card`), status pembayaran.
+
+---
+
+## ⚙️ Perintah Migration (Alembic)
+
+- **Membuat Migration Baru**:
+  ```bash
+  alembic revision --autogenerate -m "pesan_migration"
+  ```
+- **Menjalankan Migration (Up)**:
+  ```bash
+  alembic upgrade head
+  ```
+- **Pembatalan Migration (Rollback / Down)**:
+  ```bash
+  alembic downgrade -1
+  ```
+
+---
+
+## 📝 Lisensi
+
+Proyek ini dilisensikan di bawah [MIT License](LICENSE).

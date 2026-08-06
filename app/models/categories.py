@@ -1,15 +1,15 @@
-from sqlalchemy import Column, Integer, String, Enum, DateTime, func, Text, text
-from sqlalchemy.dialects.postgresql import UUID
+import uuid
+
+from sqlalchemy import Column, String, DateTime, func
 from sqlalchemy.orm import relationship
 from app.database import Base
-from enum import Enum as PyEnum
 
 
 class Categories(Base):
     __tablename__ = "categories"
 
     id = Column(
-        UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
+        String(36), primary_key=True, default=lambda: str(uuid.uuid4())
     )
     name = Column(String(100))
 

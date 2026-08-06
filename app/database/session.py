@@ -4,7 +4,7 @@ from sqlalchemy.orm import sessionmaker
 from app.config.config import settings
 
 DATABASE_URL = (
-    f"postgresql://{settings.DB_USERNAME}:"
+    f"mysql+pymysql://{settings.DB_USERNAME}:"
     f"{settings.DB_PASSWORD}"
     f"@{settings.DB_HOST}:"
     f"{settings.DB_PORT}/"

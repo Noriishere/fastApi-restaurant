@@ -21,7 +21,7 @@ def root():
     }
 
 
-app.include_router(category_router)
-app.include_router(menu_item_router)
-app.include_router(table_router)
-app.include_router(order_router)
+app.include_router(category_router, prefix="/api/v1")
+app.include_router(menu_item_router, prefix="/api/v1")
+app.include_router(table_router, prefix="/api/v1")
+app.include_router(order_router, prefix="/api/v1")
