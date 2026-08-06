@@ -1,11 +1,11 @@
 services:
   db:
     image: mysql:8.0
-    container_name: restaurant_db
+    container_name: norrestaurant_db
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: restaurant_db
+      MYSQL_DATABASE: norrestaurant_db
     ports:
       - "3306:3306"
     volumes:
@@ -18,7 +18,7 @@ services:
 
   app:
     build: .
-    container_name: restaurant_api
+    container_name: norrestaurant_api
     restart: unless-stopped
     ports:
       - "8000:8000"

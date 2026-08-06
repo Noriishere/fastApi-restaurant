@@ -12,16 +12,16 @@ from app.api import (
 )
 
 app = FastAPI(
-    title="Restaurant API",
+    title="NorRestaurant API",
     version="1.0.0",
-    description="Restaurant Management System API (FastAPI + MySQL)",
+    description="NorRestaurant Management System API (FastAPI + MySQL)",
 )
 
 
 @app.get("/")
 def root():
     return {
-        "message": "Restaurant API Running",
+        "message": "NorRestaurant API Running",
         "docs": "/docs",
         "version": "1.0.0"
     }
