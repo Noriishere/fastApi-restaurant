@@ -1,6 +1,6 @@
 # 🍽️ Restaurant Management System API
 
-API RESTful yang modern dan efisien untuk mengelola seluruh operasional restoran (Kategori, Menu, Meja, Pesanan, Pembayaran, dan Pengguna). Dibangun menggunakan **FastAPI**, **SQLAlchemy**, **MySQL**, dan siap dijalankan dengan **Docker**.
+API RESTful yang modern dan efisien untuk mengelola seluruh operasional restoran (Kategori, Menu, Meja, Pesanan, Pembayaran, Autentikasi JWT, Pengguna, dan Dashboard Analytics). Dibangun menggunakan **FastAPI**, **SQLAlchemy**, **MySQL**, dan siap dijalankan dengan **Docker**.
 
 ---
 
@@ -11,8 +11,10 @@ API RESTful yang modern dan efisien untuk mengelola seluruh operasional restoran
 * **ORM**: [SQLAlchemy 2.0](https://www.sqlalchemy.org/)
 * **Database Driver**: PyMySQL
 * **Database Migration**: [Alembic](https://alembic.sqlalchemy.org/)
+* **Authentication**: JWT (JSON Web Tokens) & Passlib (Bcrypt)
 * **Data Validation**: [Pydantic v2](https://docs.pydantic.dev/)
 * **Containerization**: Docker & Docker Compose
+* **CI/CD**: GitHub Actions
 
 ---
 
@@ -26,16 +28,18 @@ Client ──► FastAPI Router (API Layer) ──► Service Layer ──► Re
 
 ```text
 fastApi-restaurant/
+├── .github/workflows/      # CI/CD GitHub Actions Pipeline
 ├── alembic/                # Migration scripts & configuration
 │   └── versions/           # Migration revision files
 ├── app/
-│   ├── api/                # API Routers / Endpoints
+│   ├── api/                # API Routers / Endpoints & Auth Dependencies
 │   ├── config/             # Environment configuration (Pydantic Settings)
 │   ├── database/           # DB session, engine, & base class
 │   ├── models/             # SQLAlchemy ORM Models
 │   ├── repositories/       # Data Access Layer (Database Query)
 │   ├── schemas/            # Pydantic Schemas (Request/Response validation)
-│   └── services/           # Business Logic Layer
+│   ├── services/           # Business Logic Layer
+│   └── utils/              # Security & Hashing Utilities
 ├── docs/                   # Documentation files (PRD, API, Plan, Tasks, etc.)
 ├── .env                    # Environment configuration
 ├── .dockerignore           # Docker build ignore rules
@@ -107,6 +111,10 @@ Pastikan [Docker](https://www.docker.com/) dan [Docker Compose](https://docs.doc
    DB_USERNAME=root
    DB_PASSWORD=your_mysql_password
    DB_DATABASE=restaurant_db
+
+   SECRET_KEY=super-secret-key-restaurant-api-change-me
+   ALGORITHM=HS256
+   ACCESS_TOKEN_EXPIRE_MINUTES=1440
    ```
 
 4. **Jalankan Database Migration**:
@@ -131,6 +139,22 @@ Setelah server berjalan, Anda dapat mengakses dokumentasi interaktif bawaan Fast
 ---
 
 ## 📌 Endpoint API (`/api/v1`)
+
+### 🔐 Autentikasi (`/api/v1/auth`)
+| Method | Endpoint | Deskripsi |
+|--------|----------|-----------|
+| `POST` | `/auth/register` | Mendaftar akun baru |
+| `POST` | `/auth/login` | Login dan mendapatkan JWT Access Token |
+| `GET` | `/auth/me` | Mengambil profile pengguna yang sedang login |
+
+### 👤 Pengguna / Users (`/api/v1/users`) *(Admin Only)*
+| Method | Endpoint | Deskripsi |
+|--------|----------|-----------|
+| `GET` | `/users/` | Mengambil daftar seluruh pengguna |
+| `GET` | `/users/{id}` | Mengambil detail pengguna berdasarkan ID |
+| `POST` | `/users/` | Membuat data pengguna baru |
+| `PUT` | `/users/{id}` | Memperbarui data pengguna |
+| `DELETE` | `/users/{id}` | Menghapus data pengguna |
 
 ### 📂 Kategori (`/api/v1/categories`)
 | Method | Endpoint | Deskripsi |
@@ -171,19 +195,36 @@ Setelah server berjalan, Anda dapat mengakses dokumentasi interaktif bawaan Fast
 | `PUT` | `/orders/{id}` | Memperbarui data / status pesanan |
 | `DELETE` | `/orders/{id}` | Menghapus data pesanan |
 
+### 💳 Pembayaran / Payment (`/api/v1/payments`)
+| Method | Endpoint | Deskripsi |
+|--------|----------|-----------|
+| `GET` | `/payments/` | Mengambil daftar seluruh pembayaran |
+| `GET` | `/payments/{id}` | Mengambil detail pembayaran berdasarkan ID |
+| `GET` | `/payments/order/{order_id}` | Mengambil data pembayaran berdasarkan ID Pesanan |
+| `POST` | `/payments/` | Melakukan pembayaran pesanan (Otomatis mengubah status Order ke `completed`) |
+| `PUT` | `/payments/{id}` | Memperbarui data pembayaran |
+| `DELETE` | `/payments/{id}` | Menghapus data pembayaran |
+
+### 📊 Dashboard & Reporting (`/api/v1/dashboard`)
+| Method | Endpoint | Deskripsi |
+|--------|----------|-----------|
+| `GET` | `/dashboard/summary` | Ringkasan statistik (total omzet, jumlah order, status meja, dll) |
+| `GET` | `/dashboard/sales-report` | Laporan penjualan harian (dengan filter `start_date` & `end_date`) |
+| `GET` | `/dashboard/top-items` | Menu makanan/minuman terlaris |
+
 ---
 
 ## 🗄️ Skema Database
 
-Semua Primary Key menggunakan **UUID** (`CHAR(36)`).
+Semua Primary Key menggunakan **UUID** (`VARCHAR(36)`).
 
-* **`users`**: Customer, Cashier, Admin.
+* **`users`**: Customer, Cashier, Admin (password di-hash dengan Bcrypt).
 * **`categories`**: Kategori menu (misal: Makanan, Minuman, Dessert).
 * **`menu_items`**: Data item makanan/minuman, harga (`DECIMAL(12,2)`), status ketersediaan.
 * **`tables`**: Nomor meja, kapasitas, status (`available`, `occupied`, `reserved`).
 * **`orders`**: Header pesanan, relasi ke meja & pelanggan, status (`pending`, `preparing`, `served`, `completed`, `cancelled`).
 * **`order_items`**: Detail item yang dipesan, harga satuan, subtotal.
-* **`payments`**: Metode pembayaran (`cash`, `qris`, `debit`, `credit_card`), status pembayaran.
+* **`payments`**: Metode pembayaran (`cash`, `qris`, `debit`, `credit_card`), status pembayaran (`pending`, `paid`, `failed`, `refunded`).
 
 ---
 

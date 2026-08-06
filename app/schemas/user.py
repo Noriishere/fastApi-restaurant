@@ -1,5 +1,3 @@
-# app/schemas/user.py
-
 from datetime import datetime
 from uuid import UUID
 
@@ -18,6 +16,11 @@ class UserCreate(UserBase):
     role: RoleEnum = RoleEnum.CUSTOMER
 
 
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+
 class UserUpdate(BaseModel):
     name: str | None = None
     email: EmailStr | None = None
@@ -30,3 +33,14 @@ class UserResponse(UserBase):
     role: RoleEnum
     created_at: datetime
     updated_at: datetime | None
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse
+
+
+class TokenData(BaseModel):
+    sub: str | None = None
+    role: RoleEnum | None = None

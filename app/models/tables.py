@@ -19,5 +19,8 @@ class Table(Base):
     )
     table_number = Column(Integer, unique=True, nullable=False)
     capacity = Column(Integer, nullable=False)
-    status = Column(Enum(StatusEnum), nullable=False)
+    status = Column(
+        Enum(StatusEnum, values_callable=lambda obj: [e.value for e in obj]),
+        nullable=False
+    )
     created_at = Column(DateTime(timezone=True), server_default=func.now())

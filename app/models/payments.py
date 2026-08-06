@@ -31,9 +31,16 @@ class Payment(Base):
         String(36), primary_key=True, default=lambda: str(uuid.uuid4())
     )
     order_id = Column(String(36), ForeignKey("orders.id"), nullable=False, unique=True)
-    method = Column(Enum(MethodEnum), nullable=False)
+    method = Column(
+        Enum(MethodEnum, values_callable=lambda obj: [e.value for e in obj]),
+        nullable=False
+    )
     amount = Column(Numeric(12, 2), nullable=False, default=0)
-    status = Column(Enum(StatusEnum), nullable=False, default=StatusEnum.PENDING)
+    status = Column(
+        Enum(StatusEnum, values_callable=lambda obj: [e.value for e in obj]),
+        nullable=False,
+        default=StatusEnum.PENDING
+    )
     paid_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     order = relationship(

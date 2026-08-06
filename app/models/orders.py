@@ -31,7 +31,7 @@ class Order(Base):
     table_id = Column(String(36), ForeignKey("tables.id"), nullable=False)
     customer_id = Column(String(36), ForeignKey("users.id"), nullable=False)
     status = Column(
-        Enum(StatusEnum),
+        Enum(StatusEnum, values_callable=lambda obj: [e.value for e in obj]),
         nullable=False,
         default=StatusEnum.PENDING,
     )

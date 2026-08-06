@@ -21,7 +21,7 @@ class User(Base):
     email = Column(String(255), unique=True)
     password = Column(Text, nullable=False)
     role = Column(
-        Enum(RoleEnum),
+        Enum(RoleEnum, values_callable=lambda obj: [e.value for e in obj]),
         nullable=False,
         default=RoleEnum.CUSTOMER,
     )
